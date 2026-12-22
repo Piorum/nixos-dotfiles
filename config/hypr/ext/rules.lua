@@ -25,13 +25,4 @@ hl.window_rule({
         class = "^steam_app_[0-9]+$",
     },
     content = "game",
-    immediate = true,
-})
-hl.window_rule({
-    name = "osu!-immediate-game",
-    match = {
-        class = "^(osu!)$",
-    },
-    content = "game",
-    immediate = true,
 })

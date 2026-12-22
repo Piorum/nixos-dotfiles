@@ -44,9 +44,12 @@
   };
 
   #Optimizations
-  services.scx = {
+  services.scx-loader = {
     enable = true;
-    scheduler = "scx_lavd";
+    config = {
+      default_sched = "scx_lavd";
+      default_mode = "LowLatency";
+    };
   };
   programs.gamemode = {
     enable = true;
@@ -135,6 +138,17 @@
 
     package = config.boot.kernelPackages.nvidiaPackages.latest;
 
+    nvidiaPersistenced = true;
+  };
+  systemd.services.nvidia-power-limit = {
+    description = "5090 Power Limit";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "nvidia-persistenced.service" ];
+    wants = [ "nvidia-persistenced.service" ];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${config.hardware.nvidia.package.bin}/bin/nvidia-smi -pl 420";
+    };
   };
 
   #Audio
@@ -142,7 +156,6 @@
     enable = true;
     alsa.enable = true;
     pulse.enable = true;
-    jack.enable = true;
 
     extraConfig.pipewire."99-low-latency" = {
       "context.properties" = {
@@ -194,6 +207,7 @@
       "wheel"
       "docker"
       "input"
+      "adbusers"
     ];
     shell = pkgs.zsh;
     packages = with pkgs; [
@@ -234,12 +248,14 @@
     git
     mpv
     htop
+    scrcpy
     killall
     openrgb
     lmstudio
     coreutils
     libnotify
     vscode.fhs
+    android-tools
     nvtopPackages.full
     #Secondary Utilities
     jq
@@ -256,7 +272,7 @@
     lutris
 
     #Web
-    chromium
+    (chromium.override { enableWideVine = true; })
 
     #Desktop Environment
     mako
